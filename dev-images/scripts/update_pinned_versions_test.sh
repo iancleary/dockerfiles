@@ -76,12 +76,12 @@ openshell_digest=$(grep -E '^DEBIAN_IMAGE=' "$root/openshell/versions/base.env")
 development_digest=$(grep -E '^DEBIAN_IMAGE=' "$version_directory/debian.env")
 [[ "$openshell_digest" == "$development_digest" ]] || fail "debian digests start unequal"
 
-grep -F -q 'AHI_VERSION=0.1.3' "$version_directory/ahi.env" || fail "ahi version"
-grep -F -q 'AHI_SHA256_AMD64=59479bee2dc0a3fd092aaa9705472d44ca953ea3f2e6dbef0e93df925441e4df' \
+grep -F -q 'AHI_VERSION=0.5.1' "$version_directory/ahi.env" || fail "ahi version"
+grep -F -q 'AHI_SHA256_AMD64=1673fbb88a1801436731961e249227c264d55792eb7f8c7e826b982a566e6192' \
   "$version_directory/ahi.env" || fail "ahi amd64 checksum"
-grep -F -q 'AHI_SHA256_ARM64=bae5d3cba3c116e2224c02fe37d5020fb9db2bf9ad843221fb090bed783da181' \
+grep -F -q 'AHI_SHA256_ARM64=6b2dc9ecab890150c845398d32308e15012fdad68d502c3c443548d20e5ee7e5' \
   "$version_directory/ahi.env" || fail "ahi arm64 checksum"
-grep -F -q 'ahi-0.1.3-sha256sums.txt' "$version_directory/ahi.env" || fail "ahi checksum source"
+grep -F -q 'ahi-0.5.1-sha256sums.txt' "$version_directory/ahi.env" || fail "ahi checksum source"
 
 workflow=$root/.github/workflows/dev-images-update-pinned-versions.yml
 grep -q 'cron: "30 13 \* \* 1"' "$workflow" || fail "update cron"
