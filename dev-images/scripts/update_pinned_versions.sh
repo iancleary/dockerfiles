@@ -9,6 +9,7 @@
 # Archive URLs and sha256 values are recorded from the release. Two published
 # checksums that disagree fail the run. GitHub artifact attestations are
 # verified when the release has one. A failed attestation refuses the pin.
+# gh attestation verify needs GH_TOKEN in GitHub Actions.
 #
 # --check prints the updates that would be written and exits 1 when there
 # are any. It does not modify the repository. A clean tree exits 0.
@@ -419,8 +420,9 @@ update_pinned_versions() {
     ast-grep/ast-grep "" '^([0-9]+\.[0-9]+\.[0-9]+)$' none "" \
     app-x86_64-unknown-linux-gnu.zip \
     app-aarch64-unknown-linux-gnu.zip
+  # Attestation certificates name ahi-sh/ahi, the current repository.
   update_github_release_tool ahi "$version_directory/ahi.env" AHI \
-    iancleary/ahi v '^v([0-9]+\.[0-9]+\.[0-9]+)$' shared "ahi-VERSIONTOKEN-sha256sums.txt" \
+    ahi-sh/ahi v '^v([0-9]+\.[0-9]+\.[0-9]+)$' shared "ahi-VERSIONTOKEN-sha256sums.txt" \
     "ahi-VERSIONTOKEN-linux-x86_64.tar.gz" \
     "ahi-VERSIONTOKEN-linux-aarch64.tar.gz"
   update_github_release_tool pnpm "$version_directory/pnpm.env" PNPM \

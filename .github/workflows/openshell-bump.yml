@@ -39,6 +39,9 @@ jobs:
         id: bump
         env:
           OPENSHELL_BUMP_CACHE: ${{ runner.temp }}/bump-cache
+          # gh attestation verify refuses to run in Actions unless GH_TOKEN is set.
+          # contents: read is enough: the attestations belong to public upstream repos.
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then

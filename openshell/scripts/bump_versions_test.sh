@@ -114,6 +114,23 @@ grep -q 'issues: write' .github/workflows/openshell-bump.yml || fail "issues wri
 grep -q 'group: openshell-version-bump' .github/workflows/openshell-bump.yml || fail "concurrency group"
 grep -q 'publish=release' .github/workflows/openshell-bump.yml || fail "release dispatch"
 grep -q 'GH_REPO: ${{ github.repository }}' .github/workflows/openshell-bump.yml || fail "GH_REPO"
+bump_token=$(awk '
+  /^      - name: Bump version files$/ { in_step=1; next }
+  in_step && /^      - name:/ { exit }
+  in_step && /GH_TOKEN: \$\{\{ github.token \}\}/ { found=1 }
+  END { if (found) print "yes" }
+' .github/workflows/openshell-bump.yml)
+[[ "$bump_token" == yes ]] || fail "bump step lacks GH_TOKEN"
+bump_permissions=$(awk '
+  /^  bump:$/ { in_job=1; next }
+  in_job && /^  [a-z]/ { exit }
+  in_job && /^    permissions:$/ { collecting=1; next }
+  collecting && /^      contents: read$/ { contents=1; next }
+  collecting && /^      [A-Za-z0-9-]+: / { extra=1 }
+  collecting && /^    [A-Za-z0-9-]+:/ { collecting=0 }
+  END { if (contents && !extra) print "yes" }
+' .github/workflows/openshell-bump.yml)
+[[ "$bump_permissions" == yes ]] || fail "bump job permissions are not contents read only"
 grep -F -q 'gh issue list --repo' .github/workflows/openshell-bump.yml || fail "issue list repo"
 grep -F -q 'gh issue comment "$number" --repo' .github/workflows/openshell-bump.yml || fail "issue comment repo"
 grep -F -q 'gh issue create --repo' .github/workflows/openshell-bump.yml || fail "issue create repo"
@@ -142,5 +159,8 @@ assert_eq "attestation absent" "$(classify_attestation_output 1 'Error: HTTP 404
 status=0
 classify_attestation_output 1 'signature is invalid' >/dev/null || status=$?
 [[ "$status" -ne 0 ]] || fail "bad attestation was accepted"
+status=0
+classify_attestation_output 1 'gh: To use GitHub CLI in a GitHub Actions workflow, set the GH_TOKEN environment variable.' >/dev/null || status=$?
+[[ "$status" -ne 0 ]] || fail "missing GH_TOKEN was treated as a verified or absent attestation"
 
 printf 'bump version tests passed\n'
