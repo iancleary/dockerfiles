@@ -151,6 +151,8 @@ the tree as it is. The other form rewrites `versions/` and the Action pins
 under `.github/workflows/`. Either form exits 2 when an upstream asset,
 checksum, or digest is missing or does not match the downloaded bytes.
 `GITHUB_TOKEN` or `gh auth token` raises the GitHub API rate limit.
+The Monday bump workflow passes `GH_TOKEN` from the built-in workflow
+token so `gh attestation verify` can run.
 `OPENSHELL_BUMP_CACHE` can point at a directory for downloaded artifacts.
 
 The release line is patch-only inside the pin that is already in the file:

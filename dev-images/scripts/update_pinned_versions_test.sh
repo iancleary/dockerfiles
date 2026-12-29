@@ -82,6 +82,10 @@ grep -F -q 'AHI_SHA256_AMD64=59479bee2dc0a3fd092aaa9705472d44ca953ea3f2e6dbef0e9
 grep -F -q 'AHI_SHA256_ARM64=bae5d3cba3c116e2224c02fe37d5020fb9db2bf9ad843221fb090bed783da181' \
   "$version_directory/ahi.env" || fail "ahi arm64 checksum"
 grep -F -q 'ahi-0.1.3-sha256sums.txt' "$version_directory/ahi.env" || fail "ahi checksum source"
+grep -F -q 'ahi-sh/ahi' "$updater" || fail "updater does not use the current ahi repository"
+if grep -F -q 'iancleary/ahi' "$updater"; then
+  fail "updater still verifies ahi against the former repository name"
+fi
 
 workflow=$root/.github/workflows/dev-images-update-pinned-versions.yml
 grep -q 'cron: "30 13 \* \* 1"' "$workflow" || fail "update cron"
@@ -93,6 +97,23 @@ grep -F -q 'Dev images pinned version update failed' "$workflow" || fail "failur
 grep -F -q 'just dev-images::all' "$workflow" || fail "verify does not build"
 grep -F -q 'publish=release' "$workflow" || fail "release dispatch"
 grep -F -q 'openshell/versions/base.env' "$workflow" || fail "update commit omits the OpenShell Debian pin"
+update_token=$(awk '
+  /^      - name: Update pinned version files$/ { in_step=1; next }
+  in_step && /^      - name:/ { exit }
+  in_step && /GH_TOKEN: \$\{\{ github.token \}\}/ { found=1 }
+  END { if (found) print "yes" }
+' "$workflow")
+[[ "$update_token" == yes ]] || fail "update step lacks GH_TOKEN"
+update_permissions=$(awk '
+  /^  update:$/ { in_job=1; next }
+  in_job && /^  [a-z]/ { exit }
+  in_job && /^    permissions:$/ { collecting=1; next }
+  collecting && /^      contents: read$/ { contents=1; next }
+  collecting && /^      [A-Za-z0-9-]+: / { extra=1 }
+  collecting && /^    [A-Za-z0-9-]+:/ { collecting=0 }
+  END { if (contents && !extra) print "yes" }
+' "$workflow")
+[[ "$update_permissions" == yes ]] || fail "update job permissions are not contents read only"
 if grep -E -q 'contents: write' "$workflow" && ! grep -n 'contents: write' "$workflow" | grep -q 'publish:'; then
   :
 fi

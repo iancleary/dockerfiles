@@ -169,7 +169,8 @@ bash dev-images/scripts/update_pinned_versions.sh
 ```
 
 `--check` prints each update and exits 1 when a file would change. It
-leaves the tree as it is.
+leaves the tree as it is. The Monday update workflow passes `GH_TOKEN`
+from the built-in workflow token so `gh attestation verify` can run.
 
 ## Supply chain
 

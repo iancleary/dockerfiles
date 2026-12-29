@@ -28,7 +28,9 @@
 # Other failures exit 2.
 #
 # Requires bash, curl, jq, gpg, gh, and GNU sha256sum. Set GITHUB_TOKEN
-# or use `gh auth token` so the GitHub API rate limit is not the anonymous cap.
+# or GH_TOKEN, or use `gh auth token`, so the GitHub API rate limit is not
+# the anonymous cap. In GitHub Actions, gh attestation verify also needs
+# GH_TOKEN.
 # OPENSHELL_BUMP_CACHE, when set, stores downloads. Cached files are
 # hashed again and replaced when they do not match.
 set -euo pipefail
